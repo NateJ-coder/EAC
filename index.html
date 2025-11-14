@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAC Prototype - Fuzio Properties</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="app-container">
+        <header>
+            <img src="assets/logo-placeholder.png" alt="Fuzio Logo" />
+            <h1>EAC: Scheme 1</h1>
+            <p class="header-tagline">Easy Access Control &mdash; Fuzio Properties</p>
+            <p style="font-size:0.8rem; opacity:0.8;">Demo: 10 Units &middot; Front-end only (no live backend)</p>
+        </header>
+
+        <!-- DASHBOARD -->
+        <nav id="dashboard-menu">
+            <button class="menu-button" onclick="loadUtilityInput()">
+                <div>
+                    <span class="label">Project 1: Utility Input ⚡</span>
+                    <span class="sub">Monthly electricity &amp; water readings per unit</span>
+                </div>
+                <span style="font-size:1.2rem;">›</span>
+            </button>
+
+            <button class="menu-button" onclick="loadVisitorManagement()">
+                <div>
+                    <span class="label">Project 2: Visitor Management 👤</span>
+                    <span class="sub">Gate entries, licence scans &amp; visit logs</span>
+                </div>
+                <span style="font-size:1.2rem;">›</span>
+            </button>
+
+            <button class="menu-button" onclick="loadPeopleMovement()">
+                <div>
+                    <span class="label">Project 3: People Movement 🚶</span>
+                    <span class="sub">Domestic workers, contractors &amp; security timekeeping</span>
+                </div>
+                <span style="font-size:1.2rem;">›</span>
+            </button>
+        </nav>
+
+        <!-- PROJECT 1: Utility Input -->
+        <main id="project-content" class="hidden">
+            <h2>Project 1: Utility Input ⚡</h2>
+            <p class="project-purpose">
+                Capture monthly meter readings per unit for electricity and water.
+                <br>
+                <span style="color:#6b7280;font-size:0.85rem;">
+                    For the demo, we calculate consumption on the device and flag
+                    any zero/negative usage that needs rechecking.
+                </span>
+            </p>
+            <div id="meter-readings-list"></div>
+
+            <button id="submit-readings" class="action-button" onclick="processReadings()">
+                Done &mdash; Generate Report (Simulated)
+            </button>
+
+            <button class="back-button" onclick="goToDashboard()">
+                ← Back to Dashboard
+            </button>
+        </main>
+
+        <!-- PROJECT 2: Visitor Management -->
+        <section id="visitor-management-content" class="hidden project-section">
+            <h2>Project 2: Visitor Management 👤</h2>
+            <p class="project-purpose">
+                Record visitor entry details and vehicle information at the gate.
+                <br>
+                <span style="color:#6b7280;font-size:0.85rem;">
+                    For the demo, licence scans and driver scans are simulated,
+                    and entries are stored in a temporary in-browser log.
+                </span>
+            </p>
+
+            <form id="visitor-form">
+                <div class="form-group">
+                    <label for="visit-unit">Unit Number to Visit</label>
+                    <input type="text" id="visit-unit" required placeholder="e.g. Unit 5">
+                </div>
+
+                <div class="form-group">
+                    <label for="visitor-name">Visitor Name &amp; Surname</label>
+                    <input type="text" id="visitor-name" required placeholder="e.g. John Maseko">
+                </div>
+
+                <div class="form-group scan-group">
+                    <label>Licence Disk Scan (OCR)</label>
+                    <button type="button" class="scan-button" onclick="simulateScan('license')">
+                        Scan Car Licence Disk 📸
+                    </button>
+                    <p id="license-disk-output" class="scan-output hidden">
+                        <strong>Vehicle Data:</strong>
+                        <span id="car-reg"></span>, <span id="car-make"></span>
+                    </p>
+                    <p style="font-size:0.75rem;color:#374151;margin-top:6px;">
+                        In production: image sent to OCR service &rarr; registration, make/model, etc. extracted.
+                        <a href="ocr-service-placeholder.html" target="_blank">See where this would happen ›</a>
+                    </p>
+                </div>
+
+                <div class="form-group scan-group">
+                    <label>Driver's Licence Card Scan (OCR)</label>
+                    <button type="button" class="scan-button" onclick="simulateScan('drivers')">
+                        Scan Driver's Licence 📸
+                    </button>
+                    <p class="scan-output hidden">Data captured successfully (simulated).</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="visitor-signature">Visitor Signature</label>
+                    <p class="signature-placeholder">[Simulated Signature Pad]</p>
+                </div>
+            </form>
+
+            <button class="action-button" onclick="logVisitorEntry()">
+                Log Entry &amp; Generate Report (Simulated)
+            </button>
+            <button class="action-button secondary" type="button" onclick="exportVisitorLog()">
+                Export Visitor Log (CSV - Local)
+            </button>
+            <button class="action-button danger" type="button" onclick="resetVisitorDemo()">
+                Reset Visitor Demo
+            </button>
+
+            <button class="back-button" onclick="goToDashboard()">
+                ← Back to Dashboard
+            </button>
+        </section>
+
+        <!-- Simulated Alert Modal (can be triggered if you want to show alerts) -->
+        <div id="alert-modal" class="hidden"
+             style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:1000;display:flex;align-items:center;justify-content:center;">
+            <div style="background:#fff;padding:24px 20px;border-radius:10px;box-shadow:0 2px 14px #0002;max-width:320px;text-align:center;">
+                <h3 style="color:#b91c1c;margin-top:0;">Unauthorized Entry (Demo)</h3>
+                <p id="alert-modal-message" style="font-size:0.9rem;">
+                    This is a simulated alert for an unauthorized entry. In production, this would route via
+                    WhatsApp/SMS.
+                </p>
+                <button onclick="closeAlertModal()"
+                        style="margin-top:15px;padding:8px 18px;background:#1a4f82;color:#fff;border:none;border-radius:6px;cursor:pointer;">
+                    OK
+                </button>
+            </div>
+        </div>
+
+        <!-- PROJECT 3: People Movement -->
+        <section id="people-movement-content" class="hidden project-section">
+            <h2>Project 3: People Movement 🚶</h2>
+            <p class="project-purpose">
+                Record domestic workers, contractors, and security staff as they clock in/out.
+                <br>
+                <span style="color:#6b7280;font-size:0.85rem;">
+                    For the demo, a simulated biometric scan records time &amp; date and shows an alert as if
+                    WhatsApp/SMS was sent to the owner.
+                </span>
+            </p>
+
+            <div class="form-group scan-group">
+                <label>Staff/Worker Clock In/Out (Biometrics)</label>
+                <p style="font-size:0.85rem;margin-bottom:8px;">
+                    In production, this is driven by a biometric device SDK posting events to the backend.
+                    <a href="biometric-alerts-placeholder.html" target="_blank">See where this would hook in ›</a>
+                </p>
+                <button type="button" class="action-button" onclick="clockIn('domestic')">
+                    Domestic Worker Clock IN/OUT 🏠
+                </button>
+                <p class="scan-output hidden" id="domestic-alert-output">
+                    <strong>Simulated Alert:</strong> SMS/WhatsApp sent to Unit Owner.
+                </p>
+            </div>
+
+            <div class="form-group scan-group">
+                <label>Security Personnel Clock In/Out</label>
+                <button type="button" class="action-button" onclick="clockIn('security')">
+                    Security Guard Clock IN/OUT 👮
+                </button>
+            </div>
+
+            <p class="project-purpose">
+                Time &amp; attendance data is logged and, in production, exported in Sage-friendly CSV.
+                <a href="utility-report-placeholder.html" target="_blank">View example export placeholder ›</a>
+            </p>
+
+            <button class="back-button" onclick="goToDashboard()">
+                ← Back to Dashboard
+            </button>
+        </section>
+    </div>
+
+    <footer>
+        <span>EAC Prototype v1.0 &mdash; For demo only. All data is simulated.</span>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>

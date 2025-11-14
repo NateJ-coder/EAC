@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EAC – Biometric & Payroll Integration Placeholder</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="app-container">
+        <header>
+            <img src="assets/logo-placeholder.png" alt="Fuzio Logo" />
+            <h1>Biometric &amp; Payroll Flow</h1>
+            <p class="header-tagline">Device → Backend → Sage (placeholder)</p>
+        </header>
+
+        <main class="project-section">
+            <h2>What would happen here?</h2>
+            <p class="project-purpose">
+                When a worker or guard clocks in/out on the biometric device, the backend:
+            </p>
+            <ol style="font-size:0.9rem;line-height:1.5;">
+                <li>Receives the IN/OUT event via the biometric SDK/webhook.</li>
+                <li>Matches the fingerprint/device ID to the correct worker and unit/site.</li>
+                <li>Builds a time &amp; attendance record (session, hours, overtime, etc.).</li>
+                <li>Sends arrival/departure alerts to owners or site managers if required.</li>
+                <li>Generates Sage-friendly CSV exports for payroll processing.</li>
+            </ol>
+            <button class="back-button" onclick="history.back()">← Back to demo</button>
+        </main>
+    </div>
+</body>
+</html>

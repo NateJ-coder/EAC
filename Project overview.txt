@@ -1,0 +1,171 @@
+Got it. Here’s a polished, end-to-end project overview you can share with partners or vendors.
+
+# Community Schemes Services App — Project Overview
+
+## 1) Executive Summary
+
+A mobile-first platform for community schemes (body corporates/estates) that captures on-site operational data, streamlines visitor and workforce movements, and automates monthly utilities reporting. Staff use an Android app on site; managers use a secure web admin portal. The system supports biometric devices, QR/barcode scans, WhatsApp/SMS alerts, and real-time reporting with Excel/PDF exports.
+
+## 2) Objectives
+
+* Remove manual capture and delays for utilities, visitors, and workforce movement.
+* Provide real-time, accurate records that export directly to downstream tools (e.g., Sage Payroll formats).
+* Improve security and accountability with audit trails, geolocation, timestamps, and role-based access.
+* Reduce admin time through automated alerts and scheduled reports.
+
+## 3) Users & Roles
+
+* **Admin (Head Office / Scheme Management):** full web portal access; configure sites, devices, users, exports, and integrations.
+* **Site Staff (Security/Controllers):** Android app; capture utilities; log visitors, contractors, and domestic workers.
+* **Trustees/Owners (Optional view-only):** receive WhatsApp/SMS notifications; optionally view reports shared by Admin.
+* **Integrations/Bots:** read/write via APIs (e.g., WhatsApp Business API, biometric SDKs, OCR service).
+
+## 4) Scope & Modules
+
+### 4.1 Utilities Management
+
+* **Use case:** Monthly readings for electricity, water (optionally gas).
+* **Input:** Unit, reading date/time (auto), closing reading, optional photo; app fetches last month’s reading.
+* **Logic:** Consumption = current – last. If ≤0, trigger “recheck reading” alert.
+* **Output:** Real-time in-app summary + export (Excel/PDF) by site, month, and unit; email to configured recipients.
+* **Data fields (sample):** Site, Unit, Meter type, Previous reading/date, Current reading/date, Consumption, Captured by, Geo, Timestamp.
+
+### 4.2 Visitor Management
+
+* **Use case:** Log gate entries to specific units.
+* **Input:** Date/time, Unit to visit, Visitor name/surname, signature capture; optional scan of **vehicle licence disk** (OCR) and **driver’s licence**.
+* **Auto-extract (OCR):** Make/Model/Description (if available), Registration number, Licence number/expiry.
+* **Output:** Real-time visitor register; Excel/PDF exports; search by date/unit/vehicle/reg.
+* **Data fields (sample):** Unit, Visitor details, Vehicle details, Purpose, Entry time, Exit time (if captured), Captured by, Geo, Images.
+
+### 4.3 People Movement (Domestic & Contractors)
+
+* **Use case:** Record arrival/departure of domestic workers and contractors; alert the unit owner/manager on arrival/departure.
+* **Notifications:** SMS or WhatsApp to designated recipients per unit.
+* **Payroll support:** Export attendance in a **Sage Payroll-friendly** CSV (or configurable format).
+* **Data fields (sample):** Person type (domestic/contractor), Unit, Company (for contractors), ID doc ref, Arrival time, Departure time, Total hours, Captured by, Geo.
+
+## 5) Core Features
+
+* **Android Mobile App (staff):** offline-tolerant capture, background sync, scan support (QR/barcode; camera images to OCR), biometric device hooks.
+* **Web Admin Portal:** site/device/user management; unit & meter management; contractor/worker registries; export console; audit logs.
+* **Biometric Integration:** register a device per site; capture check-in/out events (SDK/vendor to be confirmed).
+* **Notifications:** manual or automatic SMS / WhatsApp (via WhatsApp Business Cloud API). Templates per event.
+* **Reports & Exports:** on-demand and scheduled reports (Excel/PDF); utilities summaries, visitor logs, attendance/payroll files.
+* **Geolocation & Timestamps:** auto-capture with each record; optional geo-fencing prompts (“You appear outside the site perimeter.”).
+* **Document Vault (ID copies):** secure uploads for workers/contractors (role-restricted; never exposed to site devices except where required for verification).
+
+## 6) Non-Functional Requirements
+
+* **Security & Privacy:** role-based access control (RBAC), least-privilege; at-rest encryption; secure object storage for IDs; audit trails for all CRUD.
+* **Performance:** sub-2s screen transitions on typical Android devices; bulk export under 60s for 10k rows.
+* **Reliability:** local queue with retry; graceful offline capture; conflict resolution on sync.
+* **Scalability:** multi-site, thousands of units; stateless APIs; horizontal scaling.
+* **Compliance:** POPIA-aligned data handling; data minimisation; configurable data retention/purging policies.
+* **Availability:** target 99.9% monthly uptime for APIs and portal.
+
+## 7) Platform & Architecture
+
+* **Mobile:** Android (Kotlin/Jetpack Compose or React Native); device camera; storage+sync service.
+* **Web Admin:** React (or Vue) + secure backend (Node/Express or Python/FastAPI).
+* **Backend/Cloud:** AWS (proposed): API Gateway / ALB + ECS or Lambda; RDS (PostgreSQL) for relational data; S3 for documents; CloudWatch for logs/metrics; Secrets Manager for keys.
+* **OCR:** AWS Textract (licence/driver card and disk images), or alternate OCR if needed.
+* **Biometrics:** 3rd-party SDK integration (device to post events to API).
+* **Messaging:** WhatsApp Business API (Cloud), SMS provider configurable (e.g., Twilio/Notify/Local).
+* **Auth:** Email/password + optional SSO (admin only). Device registration & PIN for Site Staff. JWT + refresh tokens.
+
+## 8) Data Model (high level)
+
+* **Sites:** {id, name, address, geolocation, configs, biometric_devices[]}
+* **Units:** {id, site_id, number, resident_type, owners[], meters[]}
+* **Meters:** {id, unit_id, type[electric/water/gas], serial, last_reading, last_date}
+* **Readings:** {id, meter_id, current_reading, date, previous_reading, consumption, flags, captured_by, geo}
+* **Visitors:** {id, site_id, unit_id, visitor, vehicle, images[], ocr_payload, entry_time, exit_time, captured_by, geo}
+* **People:** {id, type[domestic/contractor/staff/owner], ids, contact, employer(company), role}
+* **Attendance:** {id, person_id, site_id, unit_id, event[IN/OUT], time, captured_by, geo, work_session_id}
+* **Notifications:** {id, channel, template, to, payload, status, response}
+* **Users:** {id, role, site_access[], device_binding?, status}
+* **Audit Logs:** {id, actor, action, entity, before/after, ts}
+
+## 9) Validation & Business Rules
+
+* **Utilities:** consumption must be >0; if ≤0, block “finalise” and prompt recapture (override requires Admin note).
+* **Duplicates:** same meter + date duplicate guard; optional photo proof for outliers (Z-score/outlier check).
+* **Visitor logs:** unit selection required; OCR optional but recommended; signatures stored as images.
+* **Attendance:** IN must precede OUT for a session; auto-calculate hours; warn on >12h shifts (configurable).
+* **Privacy:** Owner emails/numbers never displayed on staff devices; notification routing handled server-side.
+
+## 10) Reporting (samples)
+
+* **Utilities Summary (monthly):** Site → Unit → Meter → Current/Previous → Consumption → Exceptions.
+* **Visitor Register:** date range, unit, vehicle/reg filter; export to Excel/PDF.
+* **Attendance/Payroll:** per worker/contractor, date range, total hours, overtime column; **Sage-friendly CSV**.
+* **Operational KPIs:** readings captured on time %, exception rate, average gate processing time, notification success rate.
+
+## 11) Integrations
+
+* **Biometric device:** capture IN/OUT events; device health/status callback.
+* **WhatsApp/SMS:** templated messages (arrival/departure, contractor arrival, utility exceptions).
+* **OCR:** licence disk & driver card text extraction; attach JSON payload for auditing.
+* **Email:** automated distribution of monthly utility reports and scheduled exports.
+
+## 12) Security Controls
+
+* RBAC with granular permissions (per site, per module).
+* Encrypted storage (RDS encryption, S3 SSE).
+* PII partitioning and signed URLs for document access.
+* Full audit trails; tamper-evident logs.
+* Configurable retention & purge jobs (e.g., delete visitor images after N days).
+
+## 13) Deliverables
+
+1. **Product Requirements Document (PRD)** including flows and acceptance criteria.
+2. **UX Wireframes & UI Kit** for Android app and web portal.
+3. **MVP Build:** Utilities, Visitor, People Movement, exports, notifications.
+4. **Integration Packs:** OCR, WhatsApp/SMS, at least one biometric vendor.
+5. **Admin Portal** with reporting, exports, user/device/site management.
+6. **Deployment & Runbook:** IaC templates, monitoring dashboards, backups.
+7. **Training & Handover:** user guides, admin guides, video walkthroughs.
+
+## 14) Acceptance Criteria (samples)
+
+* Utilities capture enforces non-negative consumption; exception flow works end-to-end with audit note.
+* Visitor scans: 95% OCR success on clear images; manual override available.
+* Attendance export validates in Sage import workflow without manual edits.
+* WhatsApp/SMS delivered for >98% of valid numbers; retries & fallbacks in place.
+* Role tests: site staff cannot view owner contact details; admin can.
+
+## 15) Phased Roadmap
+
+* **Phase 0 – Foundations (2–3 weeks):** Cloud setup, auth, role model, base data (Sites/Units/Meters), audit/logging.
+* **Phase 1 – Utilities MVP (3–5 weeks):** Android capture, exceptions, monthly Excel/PDF, email dispatch.
+* **Phase 2 – Visitor Management (3–4 weeks):** Register + OCR; search & exports.
+* **Phase 3 – People Movement (3–4 weeks):** IN/OUT, alerts, payroll export.
+* **Phase 4 – Integrations & Hardening (2–4 weeks):** biometric device, notification templates, monitoring, retention policies.
+* **Phase 5 – Polish & Handover (1–2 weeks):** performance, training, deployment runbook.
+
+*(Timelines indicative; parallelisation possible.)*
+
+## 16) Risks & Mitigations
+
+* **OCR quality on poor images:** in-app capture guidance; auto-focus checks; allow manual entry.
+* **Biometric vendor variability:** abstracted adapter layer; certify at least one vendor in Phase 4.
+* **Connectivity gaps on site:** robust offline queue & background sync; visual sync state.
+* **PII sensitivity:** strict RBAC and encrypted storage; retention rules; data-subject access procedures.
+
+## 17) Assumptions
+
+* Android is the only staff device platform initially.
+* WhatsApp Business API access and verified sender are available.
+* Payroll system integration is limited to file exports (no direct API in MVP).
+* POPIA compliance requirements are followed by the client’s organisation.
+
+## 18) Out of Scope (MVP)
+
+* Full payroll system build or deep two-way accounting integrations.
+* iOS staff app.
+* Resident self-service portals (can be a future phase).
+
+---
+
+If you want this as a Word/PDF with your logo and colours, say the word and I’ll generate a branded document.

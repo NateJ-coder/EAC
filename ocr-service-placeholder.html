@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EAC – OCR Service Placeholder</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="app-container">
+        <header>
+            <img src="assets/logo-placeholder.png" alt="Fuzio Logo" />
+            <h1>OCR Service</h1>
+            <p class="header-tagline">Licence disk &amp; driver card (placeholder)</p>
+        </header>
+
+        <main class="project-section">
+            <h2>What would happen here?</h2>
+            <p class="project-purpose">
+                When the guard taps "Scan Car Licence Disk" or "Scan Driver's Licence":
+            </p>
+            <ul style="font-size:0.9rem;line-height:1.5;">
+                <li>The app captures an image from the device camera.</li>
+                <li>The image is uploaded to a secure backend endpoint.</li>
+                <li>OCR (e.g. AWS Textract) extracts text such as registration, VIN, ID number, expiry dates.</li>
+                <li>The parsed data is validated and attached to the visitor record.</li>
+                <li>Only the required fields are stored; images are retained according to POPIA rules.</li>
+            </ul>
+            <button class="back-button" onclick="history.back()">← Back to demo</button>
+        </main>
+    </div>
+</body>
+</html>

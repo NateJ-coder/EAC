@@ -1,0 +1,291 @@
+/* Fuzio-branded EAC Prototype */
+
+:root {
+    --fuzio-primary: #1a4f82;
+    --fuzio-primary-dark: #133657;
+    --fuzio-accent: #f9b233;      /* tweak this to match your actual accent */
+    --fuzio-bg: #f3f5f9;
+    --fuzio-card: #ffffff;
+    --fuzio-text-main: #1f2933;
+    --fuzio-text-muted: #6b7280;
+    --fuzio-border: #e5e7eb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #ffffff 0, #f3f5f9 40%, #dfe4ee 100%);
+    margin: 0;
+    padding: 20px 10px;
+    display: flex;
+    justify-content: center;
+    color: var(--fuzio-text-main);
+}
+
+#app-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--fuzio-card);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    min-height: 100vh;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+
+header {
+    background: linear-gradient(135deg, var(--fuzio-primary-dark), var(--fuzio-primary));
+    color: white;
+    padding: 18px 16px 16px 16px;
+    text-align: center;
+    position: relative;
+}
+
+header img {
+    height: 40px;
+    display: block;
+    margin: 0 auto 8px auto;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: 0.03em;
+}
+
+header p {
+    margin: 2px 0;
+    font-size: 0.9rem;
+}
+
+header .header-tagline {
+    color: #e5e7eb;
+    font-size: 0.85rem;
+}
+
+/* Dashboard menu */
+
+#dashboard-menu {
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: linear-gradient(to bottom, #ffffff 0%, #f7f8fb 100%);
+    flex: 1;
+}
+
+.menu-button,
+.action-button {
+    background-color: var(--fuzio-primary);
+    color: white;
+    border: none;
+    padding: 16px 14px;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 10px;
+    text-align: left;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+    box-shadow: 0 6px 14px rgba(26, 79, 130, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.menu-button span.label {
+    font-weight: 600;
+}
+
+.menu-button span.sub {
+    display: block;
+    font-size: 0.8rem;
+    color: #dbeafe;
+    margin-top: 2px;
+}
+
+.menu-button:hover,
+.action-button:hover {
+    background-color: var(--fuzio-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(26, 79, 130, 0.3);
+}
+
+/* Content sections */
+
+#project-content,
+.project-section {
+    padding: 18px 16px 24px 16px;
+    background-color: #ffffff;
+}
+
+#project-content h2,
+.project-section h2 {
+    color: var(--fuzio-primary);
+    border-bottom: 2px solid var(--fuzio-border);
+    padding-bottom: 8px;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.1rem;
+}
+
+.project-purpose {
+    font-size: 0.9rem;
+    color: var(--fuzio-text-muted);
+    margin-bottom: 14px;
+}
+
+/* Unit reading list */
+
+#meter-readings-list {
+    margin-top: 10px;
+}
+
+.unit-reading-row {
+    background-color: #f3f4f6;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e5e7eb;
+}
+
+.unit-reading-row label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.unit-reading-row input {
+    width: 45%;
+    padding: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+/* Forms */
+
+.form-group {
+    margin-bottom: 16px;
+    padding: 10px 10px 12px 10px;
+    border: 1px solid var(--fuzio-border);
+    border-radius: 8px;
+    background-color: #f9fafb;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--fuzio-primary);
+    font-size: 0.9rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px 9px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+/* Scan blocks */
+
+.scan-group {
+    background-color: #e5f3ff;
+}
+
+.scan-button {
+    background-color: var(--fuzio-primary);
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+.scan-button:hover {
+    background-color: var(--fuzio-primary-dark);
+}
+
+.scan-output {
+    margin-top: 8px;
+    padding: 7px 8px;
+    background-color: #dcfce7;
+    color: #166534;
+    border-radius: 6px;
+    border: 1px solid #bbf7d0;
+    font-size: 0.8rem;
+}
+
+/* Signature placeholder */
+
+.signature-placeholder {
+    height: 60px;
+    border: 2px dashed #d4d4d8;
+    text-align: center;
+    line-height: 60px;
+    color: #9ca3af;
+    background-color: #f9fafb;
+    font-size: 0.85rem;
+}
+
+/* Back button */
+
+.back-button {
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    padding: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-top: 18px;
+    width: 100%;
+    display: block;
+    text-align: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.back-button:hover {
+    background-color: #e5e7eb;
+    border-color: #cbd5f5;
+}
+
+/* Utility buttons */
+
+.action-button.secondary {
+    background-color: #10b981;
+    box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+}
+
+.action-button.danger {
+    background-color: #dc2626;
+    box-shadow: 0 6px 14px rgba(220, 38, 38, 0.25);
+}
+
+/* Helper */
+
+.hidden {
+    display: none !important;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: var(--fuzio-text-muted);
+    font-size: 0.8rem;
+    margin: 12px 0 0 0;
+}
